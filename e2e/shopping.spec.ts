@@ -10,6 +10,14 @@ async function addItem(page: Page, line: string) {
   await form.getByRole('button', { name: 'Aggiungi', exact: true }).click();
 }
 
+/**
+ * Spunta e reparto sono ottimistici: la pagina cambia prima che il server abbia salvato.
+ * Va chiamata prima dell'azione e attesa prima di ricaricare o chiudere la pagina.
+ */
+function actionSaved(page: Page) {
+  return page.waitForResponse((r) => r.request().method() === 'POST' && !!r.request().headers()['next-action']);
+}
+
 test.describe('lista della spesa', () => {
   let name: string;
 
@@ -36,20 +44,23 @@ test.describe('lista della spesa', () => {
 
   test('spunta il prodotto, lo sposta tra i presi e lo rimette da comprare', async ({ page }) => {
     await page.goto('/shopping');
+    const checked = actionSaved(page);
     await page.getByRole('checkbox', { name: new RegExp(name) }).check();
     await expect(page.getByRole('heading', { name: /^Presi \(\d+\)$/ })).toBeVisible();
+    expect((await checked).ok()).toBe(true);
     await page.reload();
     // Lo stato e' persistito sul server
     await expect(page.getByRole('checkbox', { name: new RegExp(name) })).toBeChecked();
 
+    const unchecked = actionSaved(page);
     await page.getByRole('checkbox', { name: new RegExp(name) }).uncheck();
+    expect((await unchecked).ok()).toBe(true);
     await expect(page.getByRole('checkbox', { name: new RegExp(name) })).not.toBeChecked();
   });
 
   test('cambia il reparto e la scelta resta dopo il ricaricamento', async ({ page }) => {
     await page.goto('/shopping');
-    // La scelta e' ottimistica: prima del reload si attende la risposta della server action che la salva
-    const saved = page.waitForResponse((r) => r.request().method() === 'POST' && !!r.request().headers()['next-action']);
+    const saved = actionSaved(page);
     await page.getByLabel(`Reparto di ${name}`).selectOption('household');
     expect((await saved).ok()).toBe(true);
     await expect(page.getByLabel(`Reparto di ${name}`)).toHaveValue('household');
