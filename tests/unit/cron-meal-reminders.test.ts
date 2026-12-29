@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sendNotification = vi.fn<(endpoint: unknown, payload: unknown, options?: unknown) => Promise<unknown>>();
 const setVapidDetails = vi.fn();
-vi.mock('web-push', () => ({ default: { sendNotification: (e: unknown, p: unknown, o?: unknown) => sendNotification(e, p, o), setVapidDetails: (...a: unknown[]) => setVapidDetails(...a) } }));
+vi.mock('web-push', () => ({ sendNotification: (e: unknown, p: unknown, o?: unknown) => sendNotification(e, p, o), setVapidDetails: (...a: unknown[]) => setVapidDetails(...a) }));
 
 const captureException = vi.fn();
 vi.mock('@sentry/nextjs', () => ({ captureException: (...a: unknown[]) => captureException(...a) }));

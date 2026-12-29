@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import * as Sentry from '@sentry/nextjs';
 import { NextResponse } from 'next/server';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { cronSecret } from '@/lib/env';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { mealReminderText } from '@/lib/notifications/texts';
